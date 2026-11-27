@@ -30,10 +30,10 @@ def rates(old, new, dt):
     for k in keys:
         if k in old and k in new and new[k]>=old[k]:
             out[k]=(new[k]-old[k])/dt
-    q=out.get(keys[0],0)
+    q=out.get("total.num.queries",0)
     if q>0:
-        if keys[1] in out: out["hit_ratio"]=100*out[keys[1]]/q
-        if keys[3] in out: out["servfail_pct"]=100*out[keys[3]]/q
+        if "total.num.cachehits" in out: out["hit_ratio"]=100*out["total.num.cachehits"]/q
+        if "num.answer.rcode.SERVFAIL" in out: out["servfail_pct"]=100*out["num.answer.rcode.SERVFAIL"]/q
     return out
 def connect():
     db=sqlite3.connect(DB,timeout=3)
