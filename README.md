@@ -1,6 +1,6 @@
 # Unbound Dashboard
 
-Lightweight, self-hosted web monitoring for Unbound DNS Resolver. GPL-3.0. **Experimental 0.2.0**, not yet validated in production.
+Lightweight, self-hosted web monitoring for Unbound DNS Resolver. GPL-3.0. **Experimental 0.4.0**, not yet validated in production.
 
 [Português (Brasil)](README.pt-BR.md) · [Installation](docs/INSTALL.md) · [Detailed installation in Portuguese](docs/INSTALL.pt-BR.md)
 
@@ -29,3 +29,8 @@ The collector needs access to the Unbound control interface, which has administr
 ## 0.2.0
 
 See [upgrade guide](https://github.com/joandson19/unbound-dashboard/blob/main/docs/UPGRADE-0.2.md). Experimental; the existing database is preserved. Hourly history builds over time. Hourly rates are sample means, not exact time-weighted aggregates. No administrative write operations.
+
+
+## Direct HTTPS / HTTPS direto
+
+[Configuration and security guide](docs/HTTPS.md). SSH tunnel is optional after an administrator enables trusted HTTPS and source ACLs. The default remains loopback-only.
