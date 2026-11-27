@@ -20,4 +20,12 @@ class Tests(unittest.TestCase):
         a={"time.up":10,"total.num.queries":100,"num.query.type.A":50}
         b={"time.up":20,"total.num.queries":200,"num.query.type.A":90}
         self.assertEqual(rates(a,b,10)["num.query.type.A"],4)
+    def test_primary_rates_with_extended_keys(self):
+        a={"time.up":10,"total.num.queries":100,"total.num.cachehits":50,"num.answer.rcode.SERVFAIL":2,"num.query.type.A":60}
+        b={"time.up":20,"total.num.queries":200,"total.num.cachehits":130,"num.answer.rcode.SERVFAIL":3,"num.query.type.A":120}
+        r=rates(a,b,10)
+        self.assertEqual(r["total.num.queries"],10)
+        self.assertEqual(r["hit_ratio"],80)
+        self.assertEqual(r["servfail_pct"],1)
+        self.assertEqual(r["num.query.type.A"],6)
 if __name__=="__main__": unittest.main()
