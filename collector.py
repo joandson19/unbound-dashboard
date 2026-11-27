@@ -25,6 +25,8 @@ def rates(old, new, dt):
     if not old or dt <= 0 or dt > 30 or new["time.up"] < old["time.up"] or abs((new["time.up"]-old["time.up"])-dt)>5:
         return {}
     out = {}
+    if new["total.num.queries"] < old["total.num.queries"]: return {}
+    keys = set(keys) | {k for k in new if k.startswith(("num.query.type.", "num.answer.rcode.", "num.rpz.action.", "histogram.")) or k in ("num.query.ipv6", "num.query.tcp", "num.query.tls", "num.query.https", "num.answer.secure", "num.answer.bogus", "total.num.prefetch", "total.num.queries_timed_out", "total.num.queries_discard_timeout") or (k.startswith("thread") and k.endswith((".num.queries", ".num.cachehits", ".num.cachemiss")))}
     for k in keys:
         if k in old and k in new and new[k]>=old[k]:
             out[k]=(new[k]-old[k])/dt
@@ -37,8 +39,33 @@ def connect():
     db=sqlite3.connect(DB,timeout=3)
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("CREATE TABLE IF NOT EXISTS samples(ts INTEGER PRIMARY KEY, data TEXT NOT NULL)")
+    db.execute("CREATE TABLE IF NOT EXISTS hourly(ts INTEGER PRIMARY KEY, data TEXT NOT NULL)")
     db.execute("CREATE TABLE IF NOT EXISTS metadata(id INTEGER PRIMARY KEY CHECK(id=1), data TEXT NOT NULL)")
     return db
+def aggregate(db, now):
+    # Finalize complete hours before expiring raw rows. Preserve existing history.
+    boundary=(now//3600)*3600
+    last=db.execute("SELECT max(ts) FROM hourly").fetchone()[0]
+    start=last+3600 if last is not None else 0
+    first=db.execute("SELECT min(ts) FROM samples WHERE ts>=? AND ts<?",(start,boundary)).fetchone()[0]
+    if first is not None:
+        for hour in range(first//3600*3600,boundary,3600):
+            rows=db.execute("SELECT data FROM samples WHERE ts>=? AND ts<?",(hour,hour+3600)).fetchall()
+            if not rows: continue
+            sums={}; counts={}
+            for (raw,) in rows:
+                data=json.loads(raw)
+                metrics={**data.get("rates",{}), **{k:v for k,v in data.get("stats",{}).items() if k.startswith("mem.cache.") or k in ("infra.cache.count","key.cache.count","total.recursion.time.avg","total.recursion.time.median")}}
+                for k,v in metrics.items():
+                    if k in ("hit_ratio","servfail_pct"): continue
+                    sums[k]=sums.get(k,0)+v
+                    counts[k]=counts.get(k,0)+1
+            result={k:v/counts[k] for k,v in sums.items()}
+            q=sums.get("total.num.queries",0)
+            for dest,src in (("hit_ratio","total.num.cachehits"),("servfail_pct","num.answer.rcode.SERVFAIL")):
+                if q>0 and src in sums and counts[src]==counts.get("total.num.queries"): result[dest]=100*sums[src]/q
+            db.execute("INSERT OR IGNORE INTO hourly VALUES(?,?)",(hour,json.dumps(result,allow_nan=False)))
+    db.execute("DELETE FROM hourly WHERE ts<?",(now-365*86400,))
 def main():
     Path(DB).parent.mkdir(parents=True,exist_ok=True)
     db=connect()
@@ -50,11 +77,12 @@ def main():
             now=time.time()
             payload={"stats":s,"rates":rates(old,s,now-prev)}
             with db:
+                aggregate(db,int(now))
                 db.execute("INSERT OR REPLACE INTO samples VALUES(?,?)",(int(now),json.dumps(payload,allow_nan=False)))
                 db.execute("DELETE FROM samples WHERE ts < ?",(int(now)-86400,))
             old,prev=s,now
             if now-last_meta>=300:
-                meta={"options":{}}
+                meta={"options":{},"ts":int(now)}
                 for opt in OPTIONS:
                     try: meta["options"][opt]=control("get_option",opt).strip()
                     except (OSError,subprocess.SubprocessError): pass
