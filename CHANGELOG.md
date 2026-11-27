@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- Fix TypeError when computing primary rates from a set of metric keys; prevents collector restart loop.
+- Add regression test for QPS, cache hit ratio and SERVFAIL percentage.
+
 ## 0.2.0 (experimental)
 - Read-only navigation, manual theme, cache capacity bars, query types, protocols, threads, cumulative histogram.
 - Selectable metric and history periods, hourly retention up to 365 days; existing raw samples preserved.
