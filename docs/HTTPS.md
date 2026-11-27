@@ -2,6 +2,11 @@
 
 ## Português
 
+### ACL local (v0.4.1)
+
+Copie `config/allowed-ips.conf.example` para `/etc/nginx/unbound-dashboard-allowed-ips.conf` somente se o destino ainda não existir. Edite o arquivo como root: uma diretiva `allow IP;` ou `allow CIDR;` por linha. Não use `allow all` nem prefixos /0. A configuração HTTPS inclui esse arquivo antes de `deny all;`; a senha continua obrigatória. Uma lista vazia bloqueia todo acesso HTTPS. O arquivo real fica fora do Git. Após editar, execute `nginx -t && systemctl reload nginx`. O parâmetro `--allow` é opcional e serve apenas para criar a lista inicial quando não existir. Se já existir, omita `--allow`. O modo dry-run não cria arquivos.
+
+
 A partir da v0.4.0, o túnel SSH é opcional. O acesso remoto é explicitamente habilitado pelo administrador. O listener local existente permanece disponível. O backend usa exclusivamente socket Unix. Não há alteração no Unbound, Zabbix, DNS ou firewall.
 
 **Pré-requisitos:** painel funcionando, certificado TLS confiável cujo SAN corresponde ao nome ou IP utilizado, chave privada acessível apenas a root/Nginx, IP local do servidor, CIDR da rede administrativa (origem real do navegador). Não use o prefixo dos clientes do resolvedor como ACL administrativa. O certificado pode vir de uma CA interna confiável ou pública; a renovação é responsabilidade do administrador. Não aceite avisos TLS no navegador.
@@ -11,7 +16,7 @@ Exemplo ilustrativo (substitua todos os valores pelos reais):
 ```sh
 cd /opt/unbound-dashboard
 python3 scripts/configure-https.py --bind 192.0.2.10 --port 8443 \
-  --name dns.example.org --allow 198.51.100.25/32 \
+  --name dns.example.org \
   --cert /etc/ssl/dns/fullchain.pem --key /etc/ssl/dns/privkey.pem --dry-run
 ```
 
@@ -26,6 +31,9 @@ Rollback: remova somente /etc/nginx/conf.d/unbound-dashboard-https.conf, execute
 Proxy reverso externo: use TLS e autenticação no ponto de entrada, mantenha o listener de origem restrito e protegido por TLS em trânsito não local. Não confie em X-Forwarded-For de origens arbitrárias. O script não configura proxies externos nem emissão/renovação de certificados.
 
 ## English
+
+Since 0.4.1, edit `/etc/nginx/unbound-dashboard-allowed-ips.conf` with one `allow IP;` or `allow CIDR;` per line. Copy the example from `config/allowed-ips.conf.example` only if the local file does not exist. Empty ACL denies all. Never use `allow all` or /0. Run `nginx -t && systemctl reload nginx` after changes. `--allow` is optional for initial creation only; omit it if the file exists. Keep actual addresses out of Git.
+
 
 Direct HTTPS is opt-in. Provide a specific local bind IP, port, certificate hostname, trusted certificate/key and one or more administrative CIDRs using scripts/configure-https.py (see example above). The existing loopback listener is retained; Unix-socket backend, mandatory password AND source ACL, TLS 1.2/1.3. The script checks a temporary AF_UNIX sandbox and validates Nginx before reload, rolling back on failure. No DNS/firewall changes, no certificate issuance or renewal. Verify TLS, 401 without credentials, 200 with credentials, 403 or network denial from disallowed sources, and no API TCP listener. Do not expose an unrestricted public listener. Remove only the generated HTTPS configuration and reload Nginx to revert.
 
