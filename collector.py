@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only Unbound telemetry collector."""
-import json, math, os, sqlite3, subprocess, time
+import json, math, os, re, sqlite3, subprocess, time
 from pathlib import Path
 
 DB = os.environ.get("UNBOUND_DASHBOARD_DB", "/var/lib/unbound-dashboard/history.sqlite")
@@ -66,16 +66,32 @@ def aggregate(db, now):
                 if q>0 and src in sums and counts[src]==counts.get("total.num.queries"): result[dest]=100*sums[src]/q
             db.execute("INSERT OR IGNORE INTO hourly VALUES(?,?)",(hour,json.dumps(result,allow_nan=False)))
     db.execute("DELETE FROM hourly WHERE ts<?",(now-365*86400,))
+def process_sample(pid, previous, now):
+    """Linux process telemetry; unavailable permissions produce missing values."""
+    try:
+        raw=Path(f"/proc/{pid}/stat").read_text()
+        end=raw.rfind(")")
+        if raw[raw.index("(")+1:end]!="unbound": return {},None
+        fields=raw[end+2:].split()
+        ticks=int(fields[11])+int(fields[12])
+        identity=(pid,int(fields[19]))
+        rss=int(fields[21])*os.sysconf("SC_PAGE_SIZE")
+        result={"rss_bytes":rss}
+        if previous and previous[0]==identity and now>previous[2] and ticks>=previous[1]:
+            result["cpu_pct"]=100*(ticks-previous[1])/os.sysconf("SC_CLK_TCK")/(now-previous[2])
+        return result,(identity,ticks,now)
+    except (OSError,ValueError,IndexError): return {},None
 def main():
     Path(DB).parent.mkdir(parents=True,exist_ok=True)
     db=connect()
-    old=None; prev=0; meta={}; last_meta=0; last_hour=None
+    old=None; prev=0; meta={}; last_meta=0; last_hour=None; process_prev=None; pid=None
     while True:
         started=time.monotonic()
         try:
             s=parse(control("stats_noreset"))
             now=time.time()
-            payload={"stats":s,"rates":rates(old,s,now-prev)}
+            proc,process_prev=process_sample(pid,process_prev,now) if pid else ({},None)
+            payload={"stats":s,"rates":rates(old,s,now-prev),"process":proc}
             with db:
                 hour=int(now)//3600
                 if hour!=last_hour:
@@ -92,6 +108,8 @@ def main():
                 for cmd in ("status","list_auth_zones"):
                     try: meta[cmd]=control(cmd).strip()
                     except (OSError,subprocess.SubprocessError): pass
+                match=re.search(r"unbound \(pid (\d+)\)",meta.get("status",""))
+                pid=int(match.group(1)) if match else None
                 with db: db.execute("INSERT OR REPLACE INTO metadata VALUES(1,?)",(json.dumps(meta),))
                 last_meta=now
         except (OSError,ValueError,sqlite3.Error,subprocess.SubprocessError) as exc:
