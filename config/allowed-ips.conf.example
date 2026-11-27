@@ -1,0 +1,4 @@
+# Administrative source addresses. Uncomment and replace examples.
+# allow 192.0.2.25;
+# allow 198.51.100.0/24;
+# allow 2001:db8:1234::/48;
