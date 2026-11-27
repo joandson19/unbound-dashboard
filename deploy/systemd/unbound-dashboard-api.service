@@ -3,10 +3,14 @@ Description=Unbound Dashboard read-only API
 After=unbound-dashboard-collector.service
 [Service]
 User=unbound-dashboard
-Group=unbound-monitor
+Group=www-data
+SupplementaryGroups=unbound-monitor
+RuntimeDirectory=unbound-dashboard
+RuntimeDirectoryMode=0750
+RestrictAddressFamilies=AF_UNIX
 WorkingDirectory=/opt/unbound-dashboard
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/usr/bin/waitress-serve --listen=127.0.0.1:8765 --threads=2 app:application
+ExecStart=/usr/bin/waitress-serve --unix-socket=/run/unbound-dashboard/api.sock --unix-socket-perms=660 --threads=2 app:application
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
