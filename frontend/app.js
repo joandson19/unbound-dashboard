@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let lang=localStorage.getItem('lang')||'pt', latest=null, history=[];
+let lang=localStorage.getItem('lang')||'pt', latest=null, series=[];
 const tr=(pt,en)=>lang==='pt'?pt:en;
 function bars(id,data){$(id).replaceChildren(...data.map(([k,v,max,display])=>{const n=node('div','','barrow'), row=node('div','','row');row.append(node('span',k),node('strong',display??fmt(v)));n.append(row);if(Number.isFinite(v)&&Number.isFinite(max)&&max>0){const p=document.createElement('progress');p.max=max;p.value=Math.min(max,Math.max(0,v));p.setAttribute('aria-label',k);n.append(p);}return n;}));}
 const fmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString(lang==='pt'?'pt-BR':'en-US',{maximumFractionDigits:d}):'—';
@@ -35,11 +35,11 @@ function graph(data){
  for(const p of data){if(!Number.isFinite(p[key])){previous=0;continue;} const x=65+725*(p.ts-start)/span,y=195-180*p[key]/max;d+=(previous&&p.ts-previous<=($('period').value.endsWith('d')?3700:30)?' L':' M')+x.toFixed(2)+' '+y.toFixed(2);previous=p.ts;}
  add('path',{d,fill:'none',stroke:'currentColor','stroke-width':2});add('text',{x:65,y:220,fill:'currentColor','font-size':12},$('period').value);add('text',{x:750,y:220,fill:'currentColor','font-size':12},tr('Agora','Now'));
 }
-async function poll(){try{const [a,b]=await Promise.all([fetch('api/latest',{cache:'no-store'}),fetch('api/history?period='+encodeURIComponent($('period').value),{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error();latest=await a.json();render();history=await b.json();graph(history);}catch{$('state').textContent=lang==='pt'?'Coleta indisponível':'Telemetry unavailable';}finally{setTimeout(poll,10000);}}
-function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-pt]').forEach(e=>e.textContent=e.dataset[lang]);$('lang').textContent=lang==='pt'?'English':'Português';render();graph(history);}
+async function poll(){try{const period=$('period').value;const [a,b]=await Promise.all([fetch('api/latest',{cache:'no-store'}),fetch('api/history?period='+encodeURIComponent(period),{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error();latest=await a.json();render();const data=await b.json();if(period===$('period').value){series=data;graph(series);}}catch{$('state').textContent=lang==='pt'?'Coleta indisponível':'Telemetry unavailable';}finally{setTimeout(poll,10000);}}
+function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-pt]').forEach(e=>e.textContent=e.dataset[lang]);$('lang').textContent=lang==='pt'?'English':'Português';render();graph(series);}
 $('lang').onclick=()=>{lang=lang==='pt'?'en':'pt';localStorage.setItem('lang',lang);translate();};
 $('menu').onclick=()=>document.body.classList.toggle('menu-hidden');
 let theme=localStorage.getItem('theme')||'auto';document.documentElement.dataset.theme=theme;
 $('theme').onclick=()=>{theme=({auto:'light',light:'dark',dark:'auto'})[theme];document.documentElement.dataset.theme=theme;localStorage.setItem('theme',theme);};
-$('metric').onchange=()=>graph(history);$('period').onchange=()=>{history=[];graph(history);};
+$('metric').onchange=()=>graph(series);$('period').onchange=()=>{series=[];graph(series);};
 translate();poll();
