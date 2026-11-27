@@ -69,7 +69,7 @@ def aggregate(db, now):
 def main():
     Path(DB).parent.mkdir(parents=True,exist_ok=True)
     db=connect()
-    old=None; prev=0; meta={}; last_meta=0
+    old=None; prev=0; meta={}; last_meta=0; last_hour=None
     while True:
         started=time.monotonic()
         try:
@@ -77,7 +77,10 @@ def main():
             now=time.time()
             payload={"stats":s,"rates":rates(old,s,now-prev)}
             with db:
-                aggregate(db,int(now))
+                hour=int(now)//3600
+                if hour!=last_hour:
+                    aggregate(db,int(now))
+                    last_hour=hour
                 db.execute("INSERT OR REPLACE INTO samples VALUES(?,?)",(int(now),json.dumps(payload,allow_nan=False)))
                 db.execute("DELETE FROM samples WHERE ts < ?",(int(now)-86400,))
             old,prev=s,now
