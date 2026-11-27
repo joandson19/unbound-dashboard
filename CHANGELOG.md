@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (experimental)
+- Module navigation, multi-series QPS chart, time-window zoom and hover values, 24h raw range.
+- Human-readable cache sizes and uptime; optional Linux Unbound RSS and CPU telemetry.
+- Preserve database and read-only API. No management operations.
+- Full translation, installer automation, logs and dedicated RPZ diagnostics remain pending.
+
 ## 0.2.1
 - Fix TypeError when computing primary rates from a set of metric keys; prevents collector restart loop.
 - Add regression test for QPS, cache hit ratio and SERVFAIL percentage.
