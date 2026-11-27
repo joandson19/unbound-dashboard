@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+- Automatic persistent local TLS certificate with IP SAN; optional custom certificate and hostname.
+- Direct access activation requires only the bind IP and existing administrative ACL. No DNS or Certbot required.
+
 ## 0.4.1
 - Persistent local HTTPS allowlist using Nginx include; empty list denies all, password remains mandatory.
 - Public example without real administrative addresses. Existing ACL preserved on reconfiguration.
