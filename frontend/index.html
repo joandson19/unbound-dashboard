@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unbound Dashboard</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><header><div><small>DNS RESOLVER / MONITORING</small><h1>Unbound Dashboard</h1></div><div id="state" role="status">Aguardando coleta</div><button id="lang">English</button></header><main>
+<section id="cards" class="cards"></section>
+<section class="panel"><h2 data-pt="Consultas por segundo · última hora" data-en="Queries per second · last hour">Consultas por segundo · última hora</h2><svg id="chart" viewBox="0 0 800 230" role="img" aria-label="QPS history"></svg></section>
+<section class="columns"><article class="panel"><h2 data-pt="Caches" data-en="Caches">Caches</h2><div id="caches"></div></article><article class="panel"><h2 data-pt="DNSSEC e erros" data-en="DNSSEC and errors">DNSSEC e erros</h2><div id="errors"></div></article></section>
+<section class="columns"><article class="panel"><h2 data-pt="Configuração ativa" data-en="Active configuration">Configuração ativa</h2><pre id="options"></pre></article><article class="panel"><h2 data-pt="Serviço e zonas" data-en="Service and zones">Serviço e zonas</h2><pre id="zones"></pre></article></section>
+</main><footer>Unbound Dashboard · GPL-3.0 · v0.1.0 · Read-only</footer></body></html>
