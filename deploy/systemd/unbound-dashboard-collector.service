@@ -1,0 +1,19 @@
+[Unit]
+Description=Unbound Dashboard collector
+After=unbound.service
+[Service]
+User=unbound-monitor
+Group=unbound-monitor
+WorkingDirectory=/opt/unbound-dashboard
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0027
+ExecStart=/usr/bin/python3 /opt/unbound-dashboard/collector.py
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/unbound-dashboard
+MemoryMax=80M
+[Install]
+WantedBy=multi-user.target
