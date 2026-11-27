@@ -23,7 +23,7 @@ def application(environ,start_response):
             spans={"1h":3600,"6h":21600,"24h":86400,"7d":604800,"30d":2592000,"365d":31536000}
             if period not in spans: return respond("400 Bad Request",{"error":"invalid period"})
             cutoff=int(time.time())-spans[period]
-            if period.endswith("d"):
+            if period in ("7d","30d","365d"):
                 rows=db.execute("SELECT ts,data FROM hourly WHERE ts>=? ORDER BY ts",(cutoff,)).fetchall()
                 return respond("200 OK",[{"ts":ts,**json.loads(data)} for ts,data in rows])
             rows=db.execute("SELECT ts,data FROM samples WHERE ts>=? ORDER BY ts LIMIT 8641",(cutoff,)).fetchall()
