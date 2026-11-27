@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (experimental)
+- Clean installation with install.sh, update.sh, uninstall.sh and centralized /etc/unbound-dashboard configuration.
+- Plain IP/CIDR ACL, generated HTTPS site and persistent TLS certificate.
+- Legacy deployment is not automatically migrated. End-to-end validation pending.
+
 ## 0.4.2
 - Automatic persistent local TLS certificate with IP SAN; optional custom certificate and hostname.
 - Direct access activation requires only the bind IP and existing administrative ACL. No DNS or Certbot required.
