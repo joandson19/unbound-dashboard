@@ -1,12 +1,5 @@
-# Experimental installation
+# Installation — Debian 13 (experimental v0.5.0)
 
-The detailed Debian 13 procedure is in [Portuguese](INSTALL.pt-BR.md). The deployment requires Python 3, Waitress, Unbound, Nginx and htpasswd. Run the collector as a dedicated account with access to the local Unbound control interface, and the API as a separate account with read access to the SQLite database only. See the systemd examples and Nginx configuration in deploy/. Configure credentials using htpasswd before enabling the proxy. Nginx binds to loopback and the API uses a Unix socket by default; use an SSH tunnel or authenticated HTTPS for remote access. Never expose the control interface publicly.
+On a clean host with working Unbound: install git, clone into /opt/unbound-dashboard and run bash install.sh as root. Enter local IP, HTTPS port (8443), administrative IPs/CIDRs and admin password. No DNS or firewall changes. Local control must already be accessible to the collector account; installer stops otherwise. Existing legacy installations require explicit migration.
 
-Run python3 -m unittest discover -s tests before deploying. The collector uses stats_noreset every ten seconds. Raw history is retained for 24 hours and the current chart displays the last hour. The dashboard does not change Unbound configuration. No Zabbix dependency. Docker/Podman images and automatic installation are not yet validated.
-
-For updates, review git diff HEAD..origin/main after git fetch origin, retain the previous commit and a consistent SQLite backup, then git pull --ff-only, rerun tests and restart only the dashboard processes. Review service/proxy configuration changes separately. For rollback, restore the previous source and compatible database backup.
-
-
-## 0.2.0
-
-See [upgrade guide](https://github.com/joandson19/unbound-dashboard/blob/main/docs/UPGRADE-0.2.md). Experimental; the existing database is preserved. Hourly history builds over time. Hourly rates are sample means, not exact time-weighted aggregates. No administrative write operations.
+Configuration: /etc/unbound-dashboard/dashboard.conf, allowed-ips.txt (one IP/CIDR per line), htpasswd and tls/. Trust cert.pem after checking fingerprint through a trusted channel; never export key.pem. Manual certificate renewal before expiry. Apply ACL using python3 scripts/setup.py apply. Update using bash update.sh; uninstall using bash uninstall.sh (preserves configuration and history). No automatic rollback after deployment failure, only on failed unit tests. See [Portuguese installation guide](INSTALL.pt-BR.md) for details. End-to-end installation remains unvalidated.
