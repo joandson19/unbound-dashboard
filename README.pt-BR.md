@@ -1,6 +1,6 @@
 # Unbound Dashboard
 
-Painel web leve e autohospedado para monitoramento do Unbound DNS Resolver. GPL-3.0. Versão experimental 0.2.0.
+Painel web leve e autohospedado para monitoramento do Unbound DNS Resolver. GPL-3.0. Versão experimental 0.4.0.
 
 - Coleta a cada 10 segundos via stats_noreset, sem zerar contadores.
 - Histórico SQLite bruto de 24 horas e agregados horários de até 365 dias.
@@ -17,3 +17,8 @@ Ainda não homologado em produção. Não é uma interface administrativa de esc
 ## 0.2.0
 
 See [upgrade guide](https://github.com/joandson19/unbound-dashboard/blob/main/docs/UPGRADE-0.2.md). Experimental; the existing database is preserved. Hourly history builds over time. Hourly rates are sample means, not exact time-weighted aggregates. No administrative write operations.
+
+
+## Direct HTTPS / HTTPS direto
+
+[Configuration and security guide](docs/HTTPS.md). SSH tunnel is optional after an administrator enables trusted HTTPS and source ACLs. The default remains loopback-only.
