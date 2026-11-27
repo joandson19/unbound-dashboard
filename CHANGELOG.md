@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+- Persistent local HTTPS allowlist using Nginx include; empty list denies all, password remains mandatory.
+- Public example without real administrative addresses. Existing ACL preserved on reconfiguration.
+
 ## 0.4.0 (experimental)
 - Opt-in direct HTTPS deployment with explicit bind address, mandatory administrative ACL and password, certificate/key inputs and rollback on Nginx failure.
 - Preflight systemd socket-family restriction check. Existing loopback access retained.
