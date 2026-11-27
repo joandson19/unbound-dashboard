@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (experimental)
+- Opt-in direct HTTPS deployment with explicit bind address, mandatory administrative ACL and password, certificate/key inputs and rollback on Nginx failure.
+- Preflight systemd socket-family restriction check. Existing loopback access retained.
+- Certificate issuance, firewall configuration and full remote deployment validation remain administrator tasks.
+- No changes to telemetry, DNS configuration or database schema.
+
 ## 0.3.0 (experimental)
 - Module navigation, multi-series QPS chart, time-window zoom and hover values, 24h raw range.
 - Human-readable cache sizes and uptime; optional Linux Unbound RSS and CPU telemetry.
