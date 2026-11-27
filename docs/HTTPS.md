@@ -1,5 +1,21 @@
 # Acesso HTTPS direto / Direct HTTPS access
 
+## Início rápido / Quick start (0.4.2)
+
+Existing installation: configure the local ACL first, then run:
+
+```sh
+cd /opt/unbound-dashboard
+test -e /etc/nginx/unbound-dashboard-allowed-ips.conf || install -m 640 config/allowed-ips.conf.example /etc/nginx/unbound-dashboard-allowed-ips.conf
+nano /etc/nginx/unbound-dashboard-allowed-ips.conf
+python3 scripts/configure-https.py --bind 192.0.2.10
+```
+
+Substitua o IP de exemplo pelo IP local do servidor. O script gera certificado local com SAN IP, válido por 365 dias, usando OpenSSL existente; porta padrão 8443. Não exige DNS ou Certbot. A lista vazia bloqueia todos os clientes. Certificado e chave são preservados entre execuções. Antes de autenticar, importe apenas o certificado público em um cliente que suporte confiança explícita nesse certificado, verificando o SHA-256 por canal confiável. Se a política do cliente não aceitar certificados locais, use certificado de CA interna ou pública. Não ignore avisos de TLS. A chave privada nunca deve sair do servidor. Certificados locais exigem renovação manual antes do vencimento; certificados existentes não são substituídos automaticamente. --cert e --key continuam opcionais em conjunto para certificado próprio. Firewall não é alterado. 
+
+Replace the example IP with the server's local IP. OpenSSL generates a persistent 365-day local certificate by default. No DNS or Certbot required. Trust the public certificate explicitly after checking its SHA-256 fingerprint via a trusted channel; never bypass TLS warnings or export the private key. If client policy rejects local leaf trust, use a trusted internal or public CA. Renew manually before expiration. Existing certificates are not silently replaced. Optional --cert and --key override local generation.
+
+
 ## Português
 
 ### ACL local (v0.4.1)
