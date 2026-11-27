@@ -15,7 +15,7 @@ python3 -m unittest discover -s tests
 unbound-control stats_noreset | head
 ```
 
-Se já houver Nginx, preserve os sites existentes. Não execute um upgrade geral. Verifique se as portas locais 8088 e 8765 estão livres.
+Se já houver Nginx, preserve os sites existentes. Não execute um upgrade geral. Verifique se as porta local 8088 está livre.
 
 ## 2. Contas e acesso ao Unbound
 
@@ -37,10 +37,10 @@ systemctl daemon-reload
 systemctl enable --now unbound-dashboard-collector
 systemctl enable --now unbound-dashboard-api
 systemctl status unbound-dashboard-collector unbound-dashboard-api --no-pager
-curl --fail http://127.0.0.1:8765/api/latest
+curl --fail --unix-socket /run/unbound-dashboard/api.sock http://localhost/api/latest
 ```
 
-Se curl não estiver instalado, instale-o ou use wget. O primeiro registro pode demorar alguns segundos. A API deve escutar apenas em loopback. O acesso local direto à API não é autenticado: não a exponha em outra interface.
+Se curl não estiver instalado, instale-o ou use wget. O primeiro registro pode demorar alguns segundos. A API usa socket Unix com permissões 0660; o serviço restringe a família de sockets a AF_UNIX. Verifique a aplicação da restrição no ambiente.
 
 ## 4. Nginx e autenticação
 
@@ -90,4 +90,9 @@ O núcleo usa Python, SQLite e um servidor WSGI, sem dependência de systemd ou 
 
 ## Limitações
 
-Histórico bruto de 24 horas, gráfico da última hora, parâmetros ativos consultados a cada cinco minutos. Latência acumulada, não latência por intervalo. Reinicializações e amostras faltantes descartam taxas. Sem edição de configuração, testes ativos, gerenciamento RPZ ou integração obrigatória com Zabbix. Limites systemd são tetos, não medições de consumo. O espaço do SQLite deve ser monitorado; retenção não equivale a limite rígido de bytes. A instalação é manual nesta versão inicial.
+Histórico bruto de 24 horas e agregados horários de até 365 dias, parâmetros ativos consultados a cada cinco minutos. Latência acumulada, não latência por intervalo. Reinicializações e amostras faltantes descartam taxas. Sem edição de configuração, testes ativos, gerenciamento RPZ ou integração obrigatória com Zabbix. Limites systemd são tetos, não medições de consumo. O espaço do SQLite deve ser monitorado; retenção não equivale a limite rígido de bytes. A instalação é manual nesta versão inicial.
+
+
+## 0.2.0
+
+See [upgrade guide](https://github.com/joandson19/unbound-dashboard/blob/main/docs/UPGRADE-0.2.md). Experimental; the existing database is preserved. Hourly history builds over time. Hourly rates are sample means, not exact time-weighted aggregates. No administrative write operations.
