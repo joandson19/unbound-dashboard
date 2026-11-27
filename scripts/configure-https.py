@@ -11,10 +11,11 @@ import tempfile
 TARGET=Path("/etc/nginx/conf.d/unbound-dashboard-https.conf")
 BASE=Path("/etc/nginx/conf.d/unbound-dashboard.conf")
 API=Path("/run/unbound-dashboard/api.sock")
+ACL=Path("/etc/nginx/unbound-dashboard-allowed-ips.conf")
 
 def config(bind, port, name, networks, cert, key):
     listener=f"[{bind}]" if bind.version==6 else str(bind)
-    acl="\n".join(f"    allow {network};" for network in networks)
+    acl=f"    include {ACL};"
     return f"""server {{
     listen {listener}:{port} ssl;
     server_name {name};
@@ -59,7 +60,7 @@ def main():
     p.add_argument("--bind",required=True,type=ipaddress.ip_address)
     p.add_argument("--port",type=int,default=8443)
     p.add_argument("--name",required=True,help="DNS hostname or IP in the TLS certificate")
-    p.add_argument("--allow",action="append",required=True,help="Administrative CIDR, repeatable")
+    p.add_argument("--allow",action="append",default=[],help="Optional initial administrative CIDRs; existing ACL is preserved")
     p.add_argument("--cert",required=True)
     p.add_argument("--key",required=True)
     p.add_argument("--dry-run",action="store_true")
@@ -86,6 +87,13 @@ def main():
     if restriction.strip()!="AF_UNIX": p.error("API must restrict socket families to AF_UNIX")
     run("systemd-run","--quiet","--wait","--collect","-p","RestrictAddressFamilies=AF_UNIX","-p","User=unbound-dashboard","/usr/bin/python3","-c",
         "import socket,sys\nfor family in (socket.AF_INET,socket.AF_INET6):\n try:\n  s=socket.socket(family,socket.SOCK_STREAM)\n except OSError:\n  continue\n else:\n  s.close();sys.exit(1)\nsys.exit(0)")
+    if not ACL.exists():
+        with ACL.open("x") as acl_file:
+            acl_file.write("# Administrative IPs and CIDRs; deny all is enforced by the virtual host.\n")
+            for net in nets: acl_file.write(f"allow {net};\n")
+        ACL.chmod(0o640)
+    elif nets:
+        p.error("ACL already exists; edit it directly rather than using --allow")
     old=TARGET.read_bytes() if TARGET.exists() else None
     def replace(data):
         with tempfile.NamedTemporaryFile(dir=TARGET.parent,delete=False) as f:
